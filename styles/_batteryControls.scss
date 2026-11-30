@@ -1,9 +1,5 @@
 @use "theme" as *;
 
-battery-container {
-    
-}
-
 battery-percent {
     background: none;
     font-size: 14px;
@@ -26,7 +22,7 @@ battery-wattage {
     color: $subtext1;
 }
 
-battery-cap-content{
+battery-cap-content {
     padding: 10px;
 }
 
@@ -72,10 +68,13 @@ battery-info {
 }
 
 battery-bar {
+    padding-left: 5px;
+    padding-right: 5px;
+
     >trough {
         border-radius: $border-radius;
         background-color: $surface0;
-        border: 1px dashed $surface2;
+        border: 2px dashed $surface2;
     }
 
     >trough block.low {
