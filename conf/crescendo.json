@@ -26,6 +26,6 @@
         "temperature": 3500,
         "mode": "off",
         "schedule_enabled": false,
-        "schedule": "20:00-04:00"
+        "schedule": "20:00-08:00"
     }
 }

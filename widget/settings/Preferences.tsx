@@ -1,7 +1,6 @@
 import Gtk from "gi://Gtk?version=4.0";
 import app from "ags/gtk4/app"
 import Config from "../../conf/Config";
-import { NightLightSettings } from "./NightLightSettings";
 
 export function Preferences() {
 
@@ -55,9 +54,6 @@ export function Preferences() {
                 <box spacing={10} orientation={Gtk.Orientation.VERTICAL} cssName="section-background">
                     <label label={"Units"} halign={Gtk.Align.START} hexpand={false} />
                     {unitsDropDown}
-                </box>
-                <box spacing={10} orientation={Gtk.Orientation.VERTICAL} cssName="section-background">
-                    {NightLightSettings() as Gtk.Widget}
                 </box>
             </box>
         </box>
