@@ -24,6 +24,7 @@ import { VolumeWidget } from "./bar/VolumeWidget";
 import { KDEConnectWidget } from "./bar/KDEConnectWidget";
 import WallpaperService from "../services/WallpaperService";
 import { createBinding, createComputed } from "gnim";
+import { NightLightWidget } from "./bar/NightLightWidget";
 
 const windowName = WindowName.bar;
 
@@ -53,6 +54,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
     const batteryWidget = BatteryWidget();
     const volumeWidget = VolumeWidget();
     const kdeConnectWidget = KDEConnectWidget();
+    const nightLightWidget = NightLightWidget();
     const ipcService = IPCService.get_default();
     const idleService = IdleService.get_default();
     const wallpaperService = WallpaperService.get_default();
@@ -178,6 +180,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
                     {idleWidget}
                     {ethernetWidget}
                     {wirelessWidget}
+                    {nightLightWidget}
                     {volumeWidget}
                     {batteryWidget}
                 </box>
