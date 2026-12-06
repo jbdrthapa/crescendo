@@ -177,10 +177,10 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
                     {kdeConnectWidget}
                     {powerProfileWidget}
                     {graphicsWidget}
+                    {nightLightWidget}
                     {idleWidget}
                     {ethernetWidget}
                     {wirelessWidget}
-                    {nightLightWidget}
                     {volumeWidget}
                     {batteryWidget}
                 </box>
