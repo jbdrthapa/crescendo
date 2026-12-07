@@ -39,6 +39,15 @@ crescendo, custom shell for Tiling Window Managers
 ## Desktop Context Menu
 ![Desktop Context Menu](screenshots/Desktop-Context-Menu.png)
 
+## System Service
+The Crescendo project now includes a comprehensive system service that provides real-time information about CPU, memory, and disk usage. The service updates at different frequencies:
+- CPU usage: every second
+- Memory usage: every 5 seconds  
+- Disk usage: every 10 seconds
+
+## System Settings Tab
+A new System settings tab has been added which displays real-time graphs of CPU, memory, and disk usage along with statistics.
+
 ## Profile the application
 GJS_ENABLE_PROFILER=1 ags run
 
