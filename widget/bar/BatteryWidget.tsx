@@ -1,8 +1,11 @@
 import { Gtk } from "ags/gtk4"
 import AstalBattery from "gi://AstalBattery"
-import { createBinding, createState } from "ags"
+import { createBinding, createState, onCleanup } from "ags"
+import AsusBatteryChargeLimitService from "../../services/AsusBatteryChargeLimitService"
 
 export function BatteryWidget() {
+
+    const asusBatteryChargeLimitService = AsusBatteryChargeLimitService.get_default();
 
     const [batteryText, setBatteryText] = createState("");
 
@@ -62,6 +65,7 @@ export function BatteryWidget() {
     battery.connect("notify::state", updateBatteryText);
     battery.connect("notify::time-to-full", updateBatteryText);
     battery.connect("notify::time-to-empty", updateBatteryText);
+    battery.connect("notify::energy-rate", updateBatteryText);
 
     const batteryTooltip = createBinding(battery, "state",)((s) => {
         let tooltip = "";
@@ -96,17 +100,68 @@ export function BatteryWidget() {
 
     })
 
-    return (
-        <box cssName="battery-container" orientation={Gtk.Orientation.VERTICAL} halign={Gtk.Align.CENTER} valign={Gtk.Align.CENTER} hexpand={true} tooltipMarkup={batteryTooltip} widthRequest={30}>
-            <levelbar
-                    heightRequest={60}
-                    orientation={Gtk.Orientation.VERTICAL}
-                    hexpand={false}
-                    vexpand={false}
-                    cssName={"battery-bar"}
-                    value={percentBinding.as(v => v)}
-                />
+    // Create a box that shows time to empty/full, percentage and wattage based on battery state
+    const batteryInfoBox = <box cssName="battery-info" orientation={Gtk.Orientation.VERTICAL} halign={Gtk.Align.CENTER} valign={Gtk.Align.CENTER} hexpand={true} spacing={5}>
+        <box orientation={Gtk.Orientation.HORIZONTAL} halign={Gtk.Align.CENTER} valign={Gtk.Align.CENTER} hexpand={true} spacing={5}>
+            <label cssName="battery-percent" halign={Gtk.Align.CENTER} hexpand={false} label={percent.peek()} />
+            <label cssName="battery-wattage" halign={Gtk.Align.CENTER} hexpand={false} label={energyRate.peek()} />
         </box>
+        <label cssName="battery-time" halign={Gtk.Align.CENTER} hexpand={false} label={batteryText} />
+    </box>
 
+    // Create popover content
+    const chargeLimitBinding = createBinding(asusBatteryChargeLimitService, "charge_limit");
+
+    const popoverContent = (
+        <box cssName="battery-cap-content" orientation={Gtk.Orientation.VERTICAL} spacing={10}>
+            <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                <label label="Battery Charging Cap" cssName="battery-cap-title" halign={Gtk.Align.START} />
+            </box>
+
+            <box orientation={Gtk.Orientation.VERTICAL} spacing={6}>
+                <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                    <label label="Charge to :" cssName="battery-cap-label" halign={Gtk.Align.START} />
+                    <label label={chargeLimitBinding.as(v => `${v}%`)} cssName="battery-cap-value" halign={Gtk.Align.END} />
+                </box>
+
+                <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
+                    <button label="60%" cssName="battery-cap-button" onClicked={() => asusBatteryChargeLimitService.setChargeLimit(60)} />
+                    <button label="80%" cssName="battery-cap-button" onClicked={() => asusBatteryChargeLimitService.setChargeLimit(80)} />
+                    <button label="100%" cssName="battery-cap-button" onClicked={() => asusBatteryChargeLimitService.setChargeLimit(100)} />
+                </box>
+            </box>
+        </box>
+    )
+
+    return (
+        <box
+            orientation={Gtk.Orientation.VERTICAL}
+            halign={Gtk.Align.CENTER}
+            valign={Gtk.Align.CENTER}
+            tooltipMarkup={batteryTooltip}
+            $={(self: Gtk.Box) => {
+                const popover = new Gtk.Popover({
+                    has_arrow: true,
+                    position: Gtk.PositionType.LEFT,
+                });
+                popover.set_parent(self);
+
+                popover.set_child(popoverContent);
+
+                const gesture = new Gtk.GestureClick()
+                gesture.connect("released", () => popover.popup())
+                self.add_controller(gesture)
+
+                onCleanup(() => popover.unparent())
+            }}
+        >
+            <levelbar
+                heightRequest={80}
+                orientation={Gtk.Orientation.VERTICAL}
+                cssName={"battery-bar"}
+                value={percentBinding.as(v => v)}
+            />
+            {batteryInfoBox}
+        </box>
     )
 }

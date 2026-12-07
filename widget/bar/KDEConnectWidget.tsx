@@ -299,8 +299,8 @@ export function KDEConnectWidget() {
       visible={visible}
     >
       <label
-        label=""
-        cssName={createComputed(() => hasReachableDevice() ? "kdeconnect-icon-connected" : "kdeconnect-icon")}
+        label={createComputed(() => hasReachableDevice() ? "󱟽" : "󰥍")}
+        cssClasses={createComputed(() => (hasReachableDevice() ? ["kdeconnect-icon-connected"] : ["kdeconnect-icon"]))}
         halign={Gtk.Align.CENTER}
         hexpand={true}
       />

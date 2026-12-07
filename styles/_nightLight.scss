@@ -1,0 +1,19 @@
+@use "theme" as *;
+
+night-light-popover {
+    padding: 20px;
+    min-width: 280px;
+}
+
+night-light-container {
+    min-height: 25px;
+}
+
+.night-light-icon {
+    font-size: 20px;
+    color: $subtext1;
+}
+
+.night-light-icon-active {
+    color: $peach;
+}

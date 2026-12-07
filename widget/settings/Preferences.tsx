@@ -55,9 +55,6 @@ export function Preferences() {
                     <label label={"Units"} halign={Gtk.Align.START} hexpand={false} />
                     {unitsDropDown}
                 </box>
-                <box spacing={10} orientation={Gtk.Orientation.VERTICAL} cssName="section-background">
-
-                </box>
             </box>
         </box>
     );

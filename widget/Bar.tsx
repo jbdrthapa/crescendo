@@ -22,6 +22,9 @@ import { EthernetWidget } from "./bar/EthernetWidget";
 import { WirelessWidget } from "./bar/WirelessWidget";
 import { VolumeWidget } from "./bar/VolumeWidget";
 import { KDEConnectWidget } from "./bar/KDEConnectWidget";
+import WallpaperService from "../services/WallpaperService";
+import { createBinding, createComputed } from "gnim";
+import { NightLightWidget } from "./bar/NightLightWidget";
 
 const windowName = WindowName.bar;
 
@@ -51,12 +54,44 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
     const batteryWidget = BatteryWidget();
     const volumeWidget = VolumeWidget();
     const kdeConnectWidget = KDEConnectWidget();
+    const nightLightWidget = NightLightWidget();
     const ipcService = IPCService.get_default();
     const idleService = IdleService.get_default();
+    const wallpaperService = WallpaperService.get_default();
+
+    // Wallpaper bindings
+    const wallpaperPath = createBinding(wallpaperService, "wallpaper");
+    const wallpaperFit = createBinding(wallpaperService, "wallpaper_fit");
+    const wallpaperCss = createComputed(() => {
+        const path = wallpaperPath() || "";
+        const fit = wallpaperFit() || "fullscreen";
+
+        if (!path) return "background: none;";
+
+        const escapedPath = path.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        let size = "cover";
+        let repeat = "no-repeat";
+
+        if (fit === "tiled") {
+            size = "auto";
+            repeat = "repeat";
+        } else if (fit === "stretched") {
+            size = "100% 100%";
+        } else if (fit === "zoomed") {
+            size = "125% 125%";
+        }
+
+        return `background-image: url('file://${escapedPath}'); background-size: ${size}; background-position: center; background-repeat: ${repeat};`;
+    });
 
     // Invisible backdrop window for click detection
     const backdropButton = (
-        <button cssName="invisible-backdrop" />
+        <button
+            cssName="invisible-backdrop"
+            css={wallpaperCss}
+            hexpand={true}
+            vexpand={true}
+        />
     ) as Gtk.Button;
 
     const backdrop = (
@@ -64,6 +99,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
             name={windowName}
             namespace={windowName}
             layer={Astal.Layer.BACKGROUND}
+            exclusivity={Astal.Exclusivity.IGNORE}
             visible={true}
             anchor={
                 Astal.WindowAnchor.TOP |
@@ -75,6 +111,41 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
             cssName={"invisible-backdrop-window"}
         >
             {backdropButton}
+        </window>
+    ) as Astal.Window;
+
+    // Transparent Bottom-layer window dedicated to desktop pointer gestures.
+    const desktopClickButton = (
+        <button
+            cssName="invisible-backdrop"
+            hexpand={true}
+            vexpand={true}
+        />
+    ) as Gtk.Button;
+
+    const desktopClickGeometry = gdkmonitor.get_geometry();
+
+    const desktopClickSurface = (
+        <window
+            name={WindowName.desktopClick}
+            namespace={WindowName.desktopClick}
+            layer={Astal.Layer.BOTTOM}
+            exclusivity={Astal.Exclusivity.IGNORE}
+            visible={true}
+            anchor={
+                Astal.WindowAnchor.TOP |
+                Astal.WindowAnchor.BOTTOM |
+                Astal.WindowAnchor.LEFT |
+                Astal.WindowAnchor.RIGHT
+            }
+            application={app}
+            cssName={"invisible-backdrop-window"}
+            gdkmonitor={gdkmonitor}
+            widthRequest={desktopClickGeometry.width}
+            heightRequest={desktopClickGeometry.height}
+            css={"background: rgba(0, 0, 0, 0.001); background-image: none;"}
+        >
+            {desktopClickButton}
         </window>
     ) as Astal.Window;
 
@@ -106,6 +177,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
                     {kdeConnectWidget}
                     {powerProfileWidget}
                     {graphicsWidget}
+                    {nightLightWidget}
                     {idleWidget}
                     {ethernetWidget}
                     {wirelessWidget}
@@ -118,25 +190,25 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
     ) as Astal.Window;
 
     // Backdrop click gestures
-    const leftClickGesture = new Gtk.GestureClick();
-    leftClickGesture.set_button(1);
-    leftClickGesture.connect("pressed", () => {
-        CloseAllMenus(settings, modulesRight, desktopMenu);
+    desktopClickButton.connect("clicked", () => {
+        GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            CloseAllMenus(settings, modulesRight, desktopMenu);
+            return GLib.SOURCE_REMOVE;
+        });
     });
-    backdropButton.add_controller(leftClickGesture);
 
     const rightClickGesture = new Gtk.GestureClick();
     rightClickGesture.set_button(3);
 
     const offset = 8;
 
-    rightClickGesture.connect("pressed", (_controller, _n, x, y) => {
+    rightClickGesture.connect("released", (_controller, _n, x, y) => {
         desktopMenu.marginLeft = x + offset;
         desktopMenu.marginTop = y + offset;
-        desktopMenu.toggle();
+        desktopMenu.forceOpen();
     });
 
-    backdropButton.add_controller(rightClickGesture);
+    desktopClickButton.add_controller(rightClickGesture);
 
     // Clicking empty areas of the bar closes open popups.
     // Deferred handling allows bar button gestures to suppress this close.
@@ -154,6 +226,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
 
     // Register windows with main app
     app.add_window(backdrop);
+    app.add_window(desktopClickSurface);
     app.add_window(modulesRight.popup);
     app.add_window(desktopMenu);
     app.add_window(settings);

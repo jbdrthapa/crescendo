@@ -1,0 +1,52 @@
+.system-settings-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff;
+    padding-bottom: 10px;
+}
+
+.system-graphs-container {
+    padding: 10px;
+}
+
+.cpu-graph-wrapper {
+    border: 1px solid #444;
+    background-color: #222;
+    min-height: 200px;
+    min-width: 300px;
+}
+
+.memory-graph-wrapper {
+    border: 1px solid #444;
+    background-color: #222;
+    min-height: 200px;
+    min-width: 300px;
+}
+
+.disk-graph-wrapper {
+    border: 1px solid #444;
+    background-color: #222;
+    min-height: 200px;
+    min-width: 300px;
+}
+
+.graph-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #fff;
+    padding-bottom: 5px;
+}
+
+.system-info-container {
+    padding: 10px;
+}
+
+.system-info-label {
+    font-weight: bold;
+    color: #ccc;
+}
+
+.system-info-value {
+    font-size: 16px;
+    color: #fff;
+}

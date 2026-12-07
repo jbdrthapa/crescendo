@@ -12,6 +12,7 @@ import { NotificationsSettings } from "./NotificationsSettings";
 import { WeatherCalendar } from "./today/WeatherCalendar";
 import { AppListing } from "./apps/AppListing";
 import { Players } from "./players/players";
+import { SystemSettings } from "./SystemSettings";
 
 export type SettingsWindow = InstanceType<typeof PopupWindow> & {
     toggle: () => void;
@@ -21,6 +22,7 @@ export type SettingsWindow = InstanceType<typeof PopupWindow> & {
     forceOpen: () => void;
     Settings: () => void;
     Today: () => void;
+    System: () => void;
     Apps: () => void;
     Wallpaper: () => void;
     Players: () => void;
@@ -41,6 +43,7 @@ export function Settings(): SettingsWindow {
     const notificationsSettings = NotificationsSettings() as Gtk.Widget;
     const preferences = Preferences() as Gtk.Widget;
     const aboutSettings = AboutSettings() as Gtk.Widget;
+    const systemSettings = SystemSettings() as Gtk.Widget;
 
     const notebook = new Gtk.Notebook({
         tabPos: Gtk.PositionType.TOP,
@@ -50,6 +53,7 @@ export function Settings(): SettingsWindow {
     });
 
     notebook.append_page(weatherCalendar, new Gtk.Label({ label: "Today" }));
+    notebook.append_page(systemSettings, new Gtk.Label({ label: "System" }));
     notebook.append_page(appListing, new Gtk.Label({ label: "Apps" }));
     notebook.append_page(wallpaperSettings, new Gtk.Label({ label: "Wallpaper" }));
     notebook.append_page(players, new Gtk.Label({ label: "Players" }));
@@ -81,33 +85,37 @@ export function Settings(): SettingsWindow {
         resetCalendar();
     };
 
-    settingsPopup.Apps = () => {
+    settingsPopup.System = () => {
         notebook.set_current_page(1);
+    };
+
+    settingsPopup.Apps = () => {
+        notebook.set_current_page(2);
         resetCalendar();
     };
 
     settingsPopup.Wallpaper = () => {
-        notebook.set_current_page(2);
-    };
-
-    settingsPopup.Players = () => {
         notebook.set_current_page(3);
     };
 
-    settingsPopup.Power = () => {
+    settingsPopup.Players = () => {
         notebook.set_current_page(4);
     };
 
-    settingsPopup.Notifications = () => {
+    settingsPopup.Power = () => {
         notebook.set_current_page(5);
     };
 
-    settingsPopup.Preferences = () => {
+    settingsPopup.Notifications = () => {
         notebook.set_current_page(6);
     };
 
-    settingsPopup.About = () => {
+    settingsPopup.Preferences = () => {
         notebook.set_current_page(7);
+    };
+
+    settingsPopup.About = () => {
+        notebook.set_current_page(8);
     };
 
     return settingsPopup;

@@ -1,14 +1,31 @@
 {
-    "open_weather_api_key": "d01c68be337cb37e43da079bf4f07ade",
-    "open_weather_city_code": "5350734",
-    "measurement_units": "imperial",
-    "dock_launchers": [
-        "brave",
-        "kitty",
-        "nautilus",
-        "gapless",
-        "vscodium",
-        "gnome-calculator",
-        "authenticator"
-    ]
+    "weather": {
+        "open_weather_api_key": "d01c68be337cb37e43da079bf4f07ade",
+        "open_weather_city_code": "5350734"
+    },
+    "units": {
+        "measurement_units": "imperial"
+    },
+    "dock": {
+        "launchers": [
+            "brave",
+            "kitty",
+            "nautilus",
+            "gapless",
+            "vscodium",
+            "gnome-calculator",
+            "authenticator"
+        ]
+    },
+    "wallpaper": {
+        "path": "black-rocks-3840x2160-13128.jpg",
+        "fit": "stretched"
+    },
+    "night_light": {
+        "enabled": false,
+        "temperature": 3500,
+        "mode": "off",
+        "schedule_enabled": false,
+        "schedule": "20:00-08:00"
+    }
 }

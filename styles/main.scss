@@ -18,6 +18,7 @@
 @use "./powerWidgets";
 @use "./audiocontrols";
 @use "./displaycontrols";
+@use "./nightLight";
 @use "./mpriscontrols";
 @use "./pillWidgets";
 @use "./bluetoothcontrols";
@@ -27,3 +28,4 @@
 @use "./powerOptions";
 @use "./idleWidget";
 @use "./kdeConnectWidget";
+@use "./systemSettings";

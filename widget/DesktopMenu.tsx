@@ -10,7 +10,7 @@ const windowName = WindowName.desktopMenu;
 export function DesktopMenu() {
     const settings = WidgetManager.GetSettingsWindow();
 
-    return new PopupWindow({
+    const menu = new PopupWindow({
         name: windowName,
         namespace: windowName,
         anchor: Astal.WindowAnchor.TOP | Astal.WindowAnchor.LEFT,
@@ -56,4 +56,13 @@ export function DesktopMenu() {
             </box>
         ),
     });
+
+    const rightClickGesture = new Gtk.GestureClick();
+    rightClickGesture.set_button(3);
+    rightClickGesture.connect("released", () => {
+        menu.hide_all();
+    });
+    menu.add_controller(rightClickGesture);
+
+    return menu;
 }
